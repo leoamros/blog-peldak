@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A Bootstrap rácsrendszer alapjai - Hogyan tervezd meg a weboldalad elrendezését?</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  </head>
+  <body>
+    <main class="container py-4">
+      <h1 class="h3 mb-4">A Bootstrap rácsrendszer alapjai - Hogyan tervezd meg a weboldalad elrendezését?</h1>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">A rácsrendszer alapstruktúrája</h2>
+        <div class="container">
+          <div class="row">
+            <div class="col">Oszlop 1</div>
+            <div class="col">Oszlop 2</div>
+            <div class="col">Oszlop 3</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Container típusok</h2>
+        <div class="container">
+          <p>Ez egy fix szélességű tároló.</p>
+        </div>
+        <div class="container-fluid">
+          <p>Ez egy teljes szélességű tároló.</p>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Sorok és oszlopok</h2>
+        <div class="container">
+          <div class="row">
+            <div class="col">1. oszlop</div>
+            <div class="col">2. oszlop</div>
+            <div class="col">3. oszlop</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Sorok és oszlopok</h2>
+        <div class="container">
+          <div class="row">
+            <div class="col-8">8 egység széles oszlop</div>
+            <div class="col-4">4 egység széles oszlop</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Reszponzív oszlopok</h2>
+        <div class="container">
+          <div class="row">
+            <div class="col-sm-6 col-md-4">Kis képernyőn fél szélesség, közepes képernyőn harmad szélesség</div>
+            <div class="col-sm-6 col-md-8">Kis képernyőn fél szélesség, közepes képernyőn kétharmad szélesség</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Gyakorlati példa</h2>
+        <div class="container">
+          <div class="row">
+            <div class="col-12 bg-primary text-white text-center py-3">Fejléc</div>
+          </div>
+          <div class="row">
+            <div class="col-md-4 bg-secondary text-white py-3">Oldalsáv</div>
+            <div class="col-md-8 bg-light py-3">Fő tartalom</div>
+          </div>
+          <div class="row">
+            <div class="col-12 bg-dark text-white text-center py-3">Lábléc</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  </body>
+</html>

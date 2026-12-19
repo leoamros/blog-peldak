@@ -1,0 +1,12 @@
+[package]
+name = "blog-check"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+regex = "1.13"
+
+[profile.release]
+strip = true
+lto = true

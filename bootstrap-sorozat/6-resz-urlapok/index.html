@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A Bootstrap használata, 6. rész: űrlapok</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  </head>
+  <body>
+    <main class="container py-4">
+      <h1 class="h3 mb-4">A Bootstrap használata, 6. rész: űrlapok</h1>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Címke, mező, súgószöveg</h2>
+        <div class="mb-3">
+          <label for="email" class="form-label">E-mail cím</label>
+          <input type="email" class="form-control" id="email" name="email" aria-describedby="emailSugo">
+          <div id="emailSugo" class="form-text">Csak a válaszhoz használjuk, hírlevelet nem küldünk.</div>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Címke, mező, súgószöveg</h2>
+        <label for="uzenet" class="form-label">Üzenet</label>
+        <textarea class="form-control" id="uzenet" name="uzenet" rows="4"></textarea>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Legördülő lista</h2>
+        <label for="tema" class="form-label">Miben segíthetünk?</label>
+        <select class="form-select" id="tema" name="tema" required>
+          <option selected disabled value="">Válassz...</option>
+          <option value="weboldal">Weboldal-készítés</option>
+          <option value="uzemeltetes">Üzemeltetés</option>
+          <option value="egyeb">Egyéb</option>
+        </select>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Jelölőnégyzet, rádiógomb, kapcsoló</h2>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="adatvedelem" name="adatvedelem" required>
+          <label class="form-check-label" for="adatvedelem">Elfogadom az adatvédelmi tájékoztatót</label>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Jelölőnégyzet, rádiógomb, kapcsoló</h2>
+        <p class="mb-1">Hogyan keressünk?</p>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="kapcsolat" id="kapcsolatEmail" value="email" checked>
+          <label class="form-check-label" for="kapcsolatEmail">E-mailben</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="kapcsolat" id="kapcsolatTelefon" value="telefon">
+          <label class="form-check-label" for="kapcsolatTelefon">Telefonon</label>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Jelölőnégyzet, rádiógomb, kapcsoló</h2>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="hirlevel" name="hirlevel">
+          <label class="form-check-label" for="hirlevel">Kérek értesítést az új cikkekről</label>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Input group: szöveg vagy gomb a mező mellett</h2>
+        <label for="keret" class="form-label">Keretösszeg</label>
+        <div class="input-group mb-3">
+          <input type="number" class="form-control" id="keret" name="keret" min="0" step="1000" aria-describedby="keretPenznem">
+          <span class="input-group-text" id="keretPenznem">Ft</span>
+        </div>
+
+        <div class="input-group mb-3">
+          <input type="search" class="form-control" placeholder="Keresés a cikkekben" aria-label="Keresés a cikkekben">
+          <button class="btn btn-outline-secondary" type="submit">Keresés</button>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Lebegő címkék</h2>
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control" id="nev" name="nev" placeholder="Kovács Anna">
+          <label for="nev">Név</label>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <h2 class="h5 text-body-secondary border-bottom pb-2 mb-3">Egy teljes űrlap</h2>
+        <div class="container py-4" style="max-width: 40rem;">
+          <h1 class="h3 mb-4">Kapcsolatfelvétel</h1>
+          <form class="needs-validation" action="/kapcsolat" method="post" novalidate>
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control" id="nev" name="nev" placeholder="Kovács Anna" required>
+              <label for="nev">Név</label>
+              <div class="invalid-feedback">Add meg a neved.</div>
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="email" class="form-control" id="email" name="email" placeholder="nev@pelda.hu" required>
+              <label for="email">E-mail cím</label>
+              <div class="invalid-feedback">Ez nem tűnik érvényes e-mail címnek.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="tema" class="form-label">Miben segíthetünk?</label>
+              <select class="form-select" id="tema" name="tema" required>
+                <option selected disabled value="">Válassz...</option>
+                <option value="weboldal">Weboldal-készítés</option>
+                <option value="uzemeltetes">Üzemeltetés</option>
+                <option value="egyeb">Egyéb</option>
+              </select>
+              <div class="invalid-feedback">Válassz egy témát.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="keret" class="form-label">Keretösszeg (nem kötelező)</label>
+              <div class="input-group has-validation">
+                <input type="number" class="form-control" id="keret" name="keret" min="0" step="1000" aria-describedby="keretPenznem">
+                <span class="input-group-text" id="keretPenznem">Ft</span>
+                <div class="invalid-feedback">Pozitív összeget adj meg, ezresre kerekítve.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="uzenet" class="form-label">Üzenet</label>
+              <textarea class="form-control" id="uzenet" name="uzenet" rows="4" minlength="20" required aria-describedby="uzenetSugo"></textarea>
+              <div id="uzenetSugo" class="form-text">Legalább 20 karakter.</div>
+              <div class="invalid-feedback">Írj legalább 20 karaktert.</div>
+            </div>
+
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6">Hogyan keressünk?</legend>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="kapcsolat" id="kapcsolatEmail" value="email" checked>
+                <label class="form-check-label" for="kapcsolatEmail">E-mailben</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="kapcsolat" id="kapcsolatTelefon" value="telefon">
+                <label class="form-check-label" for="kapcsolatTelefon">Telefonon</label>
+              </div>
+            </fieldset>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" role="switch" id="hirlevel" name="hirlevel">
+              <label class="form-check-label" for="hirlevel">Kérek értesítést az új cikkekről</label>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="adatvedelem" name="adatvedelem" required>
+              <label class="form-check-label" for="adatvedelem">Elfogadom az adatvédelmi tájékoztatót</label>
+              <div class="invalid-feedback">Enélkül nem tudjuk elküldeni az üzenetet.</div>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Küldés</button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script>
+(() => {
+  'use strict'
+
+  const forms = document.querySelectorAll('.needs-validation')
+
+  Array.from(forms).forEach(form => {
+    form.addEventListener('submit', event => {
+      if (!form.checkValidity()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+
+      form.classList.add('was-validated')
+    }, false)
+  })
+})()
+    </script>
+  </body>
+</html>
