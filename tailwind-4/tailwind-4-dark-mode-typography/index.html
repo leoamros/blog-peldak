@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind 4: dark mode – a rendszer beállítása szerint</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,600|jetbrains-mono:400,600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+/* A cikkből. A Tailwindet behúzó import sort a böngészős build magától hozzáteszi.
+   A typography plugin sora itt nem szerepelhet: a böngészős build nem tölt be pluginokat
+   („The browser build does not support plugins or config files.”), és a hibától az egész CSS elmarad. */
+
+@theme {
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --color-accent: var(--color-green-700);
+    --color-accent-strong: var(--color-green-800);
+}
+
+@layer base {
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --color-accent: var(--color-green-400);
+            --color-accent-strong: var(--color-green-300);
+        }
+    }
+}
+
+@utility prose-blog {
+    & :where(h2, h3, h4):not(:where(.not-prose *)) {
+        font-family: var(--font-mono);
+        font-weight: 600;
+    }
+
+    & :where(a):not(:where(.not-prose *)) {
+        color: var(--color-accent);
+        text-underline-offset: 3px;
+    }
+
+    & :where(:not(pre) > code):not(:where(.not-prose *))::before,
+    & :where(:not(pre) > code):not(:where(.not-prose *))::after {
+        content: none;
+    }
+
+    & iframe {
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        height: auto;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .phiki,
+    .phiki span {
+        color: var(--phiki-dark-color) !important;
+        background-color: var(--phiki-dark-background-color) !important;
+    }
+}
+
+code,
+kbd,
+pre,
+samp {
+    font-variant-ligatures: none;
+}
+
+/* Ragasztó: görgetősáv */
+@layer base {
+    html { scrollbar-color: var(--color-zinc-400) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--color-zinc-400); border-radius: 5px; }
+    @media (prefers-color-scheme: dark) {
+        html { scrollbar-color: var(--color-zinc-700) transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-zinc-700); }
+    }
+}
+</style>
+</head>
+<body class="min-h-screen bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+<main class="mx-auto max-w-3xl space-y-6 p-6 font-sans">
+    <header>
+        <h1 class="text-2xl font-semibold">Tailwind 4: dark mode a rendszer beállítása szerint</h1>
+        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">A „Tailwind 4: dark mode és a typography plugin” cikk példái. Ez az oldal a rendszer témáját követi: állítsd át a géped (vagy a böngésző fejlesztői eszközeiben a <code>prefers-color-scheme</code>-et), és nézd, mi változik. A kapcsolós változat: <a class="text-accent underline" href="kapcsolo.html">kapcsolo.html</a>.</p>
+        <p id="tema" class="mt-2 text-sm font-semibold">Most: …</p>
+    </header>
+
+    <section class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <h2 class="font-semibold">Saját szín, ami magától vált</h2>
+        <p class="mt-2"><span id="accent" class="text-accent">text-accent</span>: világosban green-700, sötétben green-400, külön <code>dark:</code> osztály nélkül.</p>
+    </section>
+
+    <section class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <h2 class="font-semibold">A cikk tartalma (prose nélkül, csak a prose-blog réteggel)</h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">A <code>prose</code> a typography pluginból jönne, ami a böngészős buildben nem fut, ezért a lenti osztálylistából a <code>prose*</code> részek most nem csinálnak semmit. A saját <code>prose-blog</code> utility viszont működik: a címsor monospace, a link kiemelőszínű.</p>
+        <div id="cikk" class="prose prose-zinc prose-blog mt-10 max-w-none sm:prose-lg dark:prose-invert
+            prose-pre:border prose-pre:border-zinc-200 prose-pre:p-4 prose-pre:text-sm
+            prose-img:rounded-lg dark:prose-pre:border-zinc-800">
+            <h2>Egy alcím a cikkben</h2>
+            <p>Bekezdés egy <a href="#">linkkel</a> és egy kis <code>inline_kod()</code> részlettel.</p>
+            <div class="not-prose"><p>A <code>not-prose</code> alatt a <a href="#">link</a> nem kapja meg a stílust.</p></div>
+            <iframe src="about:blank" title="16:9-es hely egy beágyazásnak" class="bg-zinc-100 dark:bg-zinc-900"></iframe>
+        </div>
+    </section>
+
+    <section class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <h2 class="font-semibold">Kódszínezés sötétben (Phiki-szerű kimenet)</h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Kézzel írt minta a Phiki két témás kimenetének formájában: a világos téma inline <code>style</code>, a sötét CSS-változókban van.</p>
+<pre id="phiki" class="phiki mt-2 overflow-x-auto rounded p-3 font-mono text-sm" style="background-color: #fff; color: #24292e; --phiki-dark-background-color: #24292e; --phiki-dark-color: #e1e4e8"><code><span style="color: #d73a49; --phiki-dark-color: #f97583">$ar</span> <span style="color: #d73a49; --phiki-dark-color: #f97583">-&gt;</span> <span style="color: #6f42c1; --phiki-dark-color: #b392f0">kedvezmeny</span>(<span style="color: #005cc5; --phiki-dark-color: #79b8ff">10</span>) <span style="color: #d73a49; --phiki-dark-color: #f97583">&gt;=</span> <span style="color: #005cc5; --phiki-dark-color: #79b8ff">0</span>;</code></pre>
+        <p class="mt-2 text-sm">A <code>-&gt;</code> és a <code>&gt;=</code> a fenti kódban nem olvad össze egy jellé (<code>font-variant-ligatures: none</code>).</p>
+    </section>
+
+    <section class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <h2 class="font-semibold">ő és ű</h2>
+        <p id="ekezet" class="mt-2 text-2xl">Árvíztűrő tükörfúrógép</p>
+    </section>
+</main>
+<script>
+    // Ragasztó: kiírja, melyik téma él most
+    const tema = matchMedia("(prefers-color-scheme: dark)");
+    const kiir = () => document.querySelector("#tema").textContent = `Most: ${tema.matches ? "sötét" : "világos"} rendszertéma`;
+    tema.addEventListener("change", kiir);
+    kiir();
+</script>
+</body>
+</html>

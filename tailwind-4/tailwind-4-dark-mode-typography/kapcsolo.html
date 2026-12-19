@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind 4: dark mode – kapcsolóval</title>
+<link rel="icon" href="data:,">
+<script>
+    // Ragasztó: a doksi tanácsa szerint a <head>-ben, inline, hogy ne villanjon az oldal
+    if (localStorage.getItem("tema") === "sotet") {
+        document.documentElement.classList.add("dark");
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+/* A cikkből (a Tailwindet behúzó import sort a böngészős build magától hozzáteszi) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Adatattribútummal ugyanez:
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+*/
+
+@theme {
+    --color-accent: var(--color-green-700);
+    --color-accent-strong: var(--color-green-800);
+}
+
+/* A cikkben leírt csapda: ez a kézzel írt media query a kapcsolót nem követi, csak a rendszert */
+@layer base {
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --color-accent: var(--color-green-400);
+            --color-accent-strong: var(--color-green-300);
+        }
+    }
+}
+
+/* A cikkből: a @variant dark mindig a dark variáns aktuális definícióját használja */
+.my-element {
+    background: white;
+
+    @variant dark {
+        background: black;
+    }
+}
+
+/* Ragasztó: görgetősáv, a kapcsolót követve */
+@layer base {
+    html { scrollbar-color: var(--color-zinc-400) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--color-zinc-400); border-radius: 5px; }
+    html.dark { scrollbar-color: var(--color-zinc-700) transparent; }
+    html.dark ::-webkit-scrollbar-thumb { background: var(--color-zinc-700); }
+}
+</style>
+</head>
+<body class="min-h-screen bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+<main class="mx-auto max-w-3xl space-y-6 p-6">
+    <header>
+        <h1 class="text-2xl font-semibold">Tailwind 4: dark mode kapcsolóval</h1>
+        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">A „Tailwind 4: dark mode és a typography plugin” cikk „Ha mégis kapcsoló kell” része. A <code>dark:</code> osztályok itt a <code>&lt;html&gt;</code> <code>dark</code> osztályát követik, nem a rendszert. Vissza: <a class="underline" href="index.html">index.html</a>.</p>
+        <button id="kapcsolo" class="mt-3 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700">Téma váltása</button>
+        <p id="allapot" class="mt-2 text-sm font-semibold">…</p>
+    </header>
+
+    <section class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <h2 class="font-semibold">@variant dark</h2>
+        <div id="my-element" class="my-element mt-2 rounded border border-zinc-300 p-3 text-zinc-500 dark:border-zinc-700">.my-element: világosban fehér, sötétben fekete háttér, a kapcsolót követve</div>
+    </section>
+
+    <section class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <h2 class="font-semibold">A csapda: a kézzel írt media query</h2>
+        <p class="mt-2"><span id="accent" class="text-accent">text-accent</span>: ez a kiemelőszín a <code>@media (prefers-color-scheme: dark)</code> blokkból vált, ezért a kapcsolóra nem reagál, csak a rendszer témájára. A cikk szerint ezt is <code>@variant dark</code>-ra kell átírni, ha kapcsoló kerül az oldalra.</p>
+    </section>
+</main>
+<script>
+    // Ragasztó: egyszerű kétállású kapcsoló (a doksi háromállású példája: világos, sötét, rendszer)
+    const allapot = () => document.querySelector("#allapot").textContent =
+        `Most: ${document.documentElement.classList.contains("dark") ? "sötét" : "világos"} (a <html> dark osztálya szerint)`;
+    document.querySelector("#kapcsolo").addEventListener("click", () => {
+        const sotet = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("tema", sotet ? "sotet" : "vilagos");
+        allapot();
+    });
+    allapot();
+</script>
+</body>
+</html>

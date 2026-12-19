@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natív lusta betöltés – példák</title>
+<link rel="icon" href="data:,">
+<style>
+    :root { color-scheme: light dark; --hatter: #fafafa; --doboz: #fff; --szoveg: #18181b; --halvany: #52525b; --keret: #d4d4d8; --kiemelo: #15803d; }
+    @media (prefers-color-scheme: dark) {
+        :root { --hatter: #09090b; --doboz: #18181b; --szoveg: #f4f4f5; --halvany: #a1a1aa; --keret: #3f3f46; --kiemelo: #4ade80; }
+    }
+    html, #allapot { scrollbar-color: var(--keret) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--keret); border-radius: 5px; }
+    body { margin: 0 auto; max-width: 48rem; padding: 1.5rem 1.5rem 10rem; font: 16px/1.6 system-ui, sans-serif; background: var(--hatter); color: var(--szoveg); }
+    h1 { font-size: 1.6rem; line-height: 1.25; }
+    h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+    section { margin: 1rem 0; padding: 1rem; border: 1px solid var(--keret); border-radius: .5rem; background: var(--doboz); }
+    .megjegyzes { color: var(--halvany); font-size: .9rem; }
+    .tavolsag { display: grid; place-items: center; height: 4000px; border: 2px dashed var(--keret); border-radius: .5rem; color: var(--halvany); }
+    #allapot { position: fixed; right: 1rem; bottom: 1rem; max-width: 20rem; max-height: 40vh; overflow: auto; margin: 0; padding: .5rem .75rem; border: 1px solid var(--keret); border-radius: .5rem; background: var(--doboz); font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+
+    /* A cikkből: width és height mellett a kép reszponzív marad */
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* A cikkből: az iframe 16:9 arányban, teljes szélességben (a blogon a cikktörzs stílusában van) */
+    iframe {
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        height: auto;
+        border: 0;
+    }
+
+    /* Ragasztó: a YouTube-homlokzat kinézete (a cikk nem ad hozzá CSS-t) */
+    .yt { position: relative; display: block; }
+    .yt img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .5rem; }
+    .yt span { position: absolute; inset: auto auto 1rem 1rem; padding: .4rem .9rem; border-radius: .375rem; background: #dc2626; color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Natív lusta betöltés</h1>
+<p class="megjegyzes">A „Natív lusta betöltés: képek, iframe-ek, YouTube kattintásra” cikk példái. A jobb alsó doboz mutatja, mi töltődött már be. Görgess le, és figyeld, mikor változik.</p>
+
+<section>
+    <h2>A fő kép: eager, fetchpriority="high"</h2>
+    <img src="/images/borito.jpg" alt="" width="1600" height="900" fetchpriority="high">
+</section>
+
+<div class="tavolsag">4000 pixel üres hely: a lenti elemek innen messze vannak a látható résztől.</div>
+
+<section>
+    <h2>Egy attribútum: loading="lazy"</h2>
+    <img src="/images/blog/pelda/abra.png" alt="Az ábra leírása" width="1200" height="675" loading="lazy">
+</section>
+
+<section>
+    <h2>iframe is lehet lusta</h2>
+    <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=19.03,47.49,19.07,47.51&amp;layer=mapnik" title="Térkép" width="600" height="400" loading="lazy"></iframe>
+</section>
+
+<section>
+    <h2>Saját esetek: IntersectionObserver</h2>
+    <div data-lazy-widget>Betöltés…</div>
+</section>
+
+<section>
+    <h2>YouTube csak kattintásra</h2>
+    <a class="yt" href="https://www.youtube.com/watch?v=cq4PZPWD_0Y" data-youtube="cq4PZPWD_0Y">
+        <img src="https://i.ytimg.com/vi/cq4PZPWD_0Y/hqdefault.jpg" alt="Videó: a videó címe" width="480" height="360" loading="lazy">
+        <span>Lejátszás</span>
+    </a>
+</section>
+
+<pre id="allapot">…</pre>
+
+<!-- IntersectionObserver (a cikkből) -->
+<script type="module">
+const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+        if (!entry.isIntersecting) {
+            continue;
+        }
+
+        observer.unobserve(entry.target);
+        entry.target.textContent = 'betöltve';
+    }
+}, { rootMargin: '200px 0px' });
+
+document.querySelectorAll('[data-lazy-widget]').forEach((element) => observer.observe(element));
+</script>
+
+<!-- YouTube kattintásra (a cikkből) -->
+<script type="module">
+document.querySelectorAll('a[data-youtube]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        event.preventDefault();
+
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1`;
+        iframe.title = link.querySelector('img').alt;
+        iframe.width = 560;
+        iframe.height = 315;
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+
+        link.replaceWith(iframe);
+    });
+});
+</script>
+
+<!-- Ragasztó: a jobb alsó állapotdoboz a böngésző erőforrás-listájából -->
+<script type="module">
+const figyelt = {
+    'borito.jpg': 'borito.jpg',
+    'abra.png': 'abra.png',
+    'OSM-térkép (iframe)': 'openstreetmap.org/export/embed',
+    'YouTube-előnézet': 'i.ytimg.com',
+    'YouTube-lejátszó': 'youtube-nocookie.com/embed',
+};
+
+function frissit() {
+    const betoltott = performance.getEntriesByType('resource').map((e) => e.name);
+    const sorok = Object.entries(figyelt).map(([nev, minta]) =>
+        `${betoltott.some((url) => url.includes(minta)) ? '✓' : '·'} ${nev}`);
+    sorok.push(`widget: ${document.querySelector('[data-lazy-widget]')?.textContent}`);
+    sorok.push(`görgetés: ${Math.round(scrollY)} px`);
+    document.querySelector('#allapot').textContent = sorok.join('\n');
+}
+
+new PerformanceObserver(frissit).observe({ type: 'resource', buffered: true });
+addEventListener('scroll', frissit, { passive: true });
+addEventListener('load', frissit);
+frissit();
+</script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jQuery-fogások natív JavaScriptben – példák</title>
+<link rel="icon" href="data:,">
+<style>
+    :root { color-scheme: light dark; --hatter: #fafafa; --doboz: #fff; --szoveg: #18181b; --halvany: #52525b; --keret: #d4d4d8; --kiemelo: #15803d; --hiba: #dc2626; }
+    @media (prefers-color-scheme: dark) {
+        :root { --hatter: #09090b; --doboz: #18181b; --szoveg: #f4f4f5; --halvany: #a1a1aa; --keret: #3f3f46; --kiemelo: #4ade80; --hiba: #f87171; }
+    }
+    html, .kimenet { scrollbar-color: var(--keret) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--keret); border-radius: 5px; }
+    body { margin: 0 auto; max-width: 48rem; padding: 1.5rem; font: 16px/1.6 system-ui, sans-serif; background: var(--hatter); color: var(--szoveg); }
+    h1 { font-size: 1.6rem; line-height: 1.25; }
+    h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+    section { margin: 1rem 0; padding: 1rem; border: 1px solid var(--keret); border-radius: .5rem; background: var(--doboz); }
+    .megjegyzes { color: var(--halvany); font-size: .9rem; }
+    .kimenet { margin: .75rem 0 0; padding: .5rem .75rem; min-height: 1.5em; overflow: auto; border-radius: .375rem; background: var(--hatter); font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+    .kimenet .hiba { color: var(--hiba); }
+    button { padding: .35rem .75rem; border: 1px solid var(--keret); border-radius: .375rem; background: var(--doboz); color: inherit; font: inherit; cursor: pointer; }
+    button:hover { border-color: var(--kiemelo); }
+    :focus-visible { outline: 2px solid var(--kiemelo); outline-offset: 2px; }
+    .nyitva { font-weight: 700; color: var(--kiemelo); }
+    .aktiv { outline: 2px solid var(--kiemelo); }
+    /* A cikk dataset-kísérletéhez */
+    [data-akcios="true"] { color: red; }
+</style>
+<script>
+    // Ragasztó: a példák console.log() hívásai a saját dobozukba is kiíródnak.
+    function naplo(id) {
+        const cel = document.getElementById(id);
+        const formaz = (ertek) => {
+            if (typeof ertek === "string") return ertek;
+            if (ertek instanceof Error) return `${ertek.name}: ${ertek.message}`;
+            try { return JSON.stringify(ertek); } catch { return String(ertek); }
+        };
+        const ir = (osztaly, ertekek) => {
+            const sor = document.createElement("div");
+            sor.className = osztaly;
+            sor.textContent = ertekek.map(formaz).join(" ");
+            cel.append(sor);
+        };
+        return { ...console, log: (...a) => { console.log(...a); ir("", a); }, error: (...a) => ir("hiba", a) };
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></script>
+<script src="/js/app.js" defer></script>
+</head>
+<body>
+<h1>jQuery-fogások natív JavaScriptben</h1>
+<p class="megjegyzes">A „jQuery-fogások natív JavaScriptben: a gyakori parancsok” cikk példái, jQuery 4.1.0-val. Minden doboz alján a példa kimenete látszik.</p>
+
+<section>
+    <h2>$() helyett querySelector</h2>
+    <nav id="menu">Menü (#menu)</nav>
+    <button class="torles">Törlés gomb 1</button> <button class="torles">Törlés gomb 2</button>
+    <pre class="kimenet" id="k-selector"></pre>
+</section>
+
+<section>
+    <h2>null és optional chaining</h2>
+    <pre class="kimenet" id="k-null"></pre>
+</section>
+
+<section>
+    <h2>$(document).ready helyett defer</h2>
+    <p class="megjegyzes">A <code>/js/app.js</code> <code>defer</code>-rel töltődik be, és kiírja, milyen állapotban van a dokumentum. Alatta a cikk <code>readyState</code>-mintája.</p>
+    <pre class="kimenet" id="k-defer"></pre>
+</section>
+
+<section>
+    <h2>.on() eseménydelegálással</h2>
+    <ul id="lista">
+        <li>Első elem <button class="torles"><span>Törlés</span></button></li>
+        <li>Második elem <button class="torles"><span>Törlés</span></button></li>
+    </ul>
+    <button id="uj-elem">Új elem beszúrása</button>
+    <p class="megjegyzes">A natív változat fut. Kattints a gomb belsejére (a <code>span</code>-ra) vagy az utólag beszúrt elem gombjára is.</p>
+</section>
+
+<section>
+    <h2>addClass, toggleClass helyett classList</h2>
+    <pre class="kimenet" id="k-class"></pre>
+</section>
+
+<section>
+    <h2>.attr és .data helyett getAttribute és dataset</h2>
+    <button id="kosar" data-termek-id="42" data-akcios="true">Kosárba</button>
+    <pre class="kimenet" id="k-data"></pre>
+</section>
+
+<section>
+    <h2>.each helyett forEach vagy for...of</h2>
+    <ol>
+        <li class="lepes">Első lépés</li>
+        <li class="lepes">Második lépés</li>
+        <li class="lepes">Harmadik lépés</li>
+    </ol>
+    <pre class="kimenet" id="k-each"></pre>
+</section>
+
+<section>
+    <h2>$.ajax helyett fetch</h2>
+    <p class="megjegyzes">A <code>/api/termekek</code> egy statikus JSON-fájl ebben a mappában.</p>
+    <pre class="kimenet" id="k-ajax"></pre>
+</section>
+
+<section>
+    <h2>.fadeIn() helyett animate()</h2>
+    <p id="uzenet" hidden>Ez az üzenet úszik be és ki.</p>
+    <button id="jq-fade">jQuery: .fadeIn()</button>
+    <button id="nativ-be">Natív: megjelenítés</button>
+    <button id="nativ-ki">Natív: eltüntetés</button>
+    <button id="alaphelyzet">Alaphelyzet</button>
+    <pre class="kimenet" id="k-fade"></pre>
+</section>
+
+<!-- $() helyett querySelector -->
+<script type="module">
+const console = naplo("k-selector");
+
+// jQuery
+const $menu = $("#menu");
+const $gombok = $(".torles");
+
+// natív
+const menu = document.querySelector("#menu");
+const gombok = document.querySelectorAll(".torles");
+
+console.log("$menu.length:", $menu.length, "| $gombok.length:", $gombok.length);
+console.log("menu:", menu.id, "| gombok:", gombok.constructor.name, gombok.length);
+</script>
+
+<!-- null és ?. -->
+<script type="module">
+const console = naplo("k-null");
+
+const doboz = document.querySelector("#nincs-ilyen"); // null
+try {
+    doboz.classList.add("nyitva");  // TypeError
+} catch (hiba) {
+    console.log("doboz.classList.add →", hiba.name);
+}
+doboz?.classList.add("nyitva"); // nem csinál semmit
+console.log("doboz?.classList.add → nem dobott hibát");
+</script>
+
+<!-- readyState-minta -->
+<script type="module">
+const console = naplo("k-defer");
+
+function indul() {
+  console.log("indul() lefutott, readyState:", document.readyState);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", indul);
+} else {
+  indul();
+}
+</script>
+
+<!-- Eseménydelegálás (natív) -->
+<script type="module">
+// natív
+document.addEventListener("click", (event) => {
+  const gomb = event.target.closest(".torles");
+
+  if (gomb) {
+    gomb.closest("li").remove();
+  }
+});
+
+// Ragasztó: utólag beszúrt listaelem
+let szamlalo = 0;
+document.querySelector("#uj-elem").addEventListener("click", () => {
+    szamlalo++;
+    document.querySelector("#lista").insertAdjacentHTML("beforeend",
+        `<li>Utólag beszúrt elem ${szamlalo} <button class="torles"><span>Törlés</span></button></li>`);
+});
+</script>
+
+<!-- classList -->
+<script type="module">
+const console = naplo("k-class");
+const $menu = $("#menu");
+const menu = document.querySelector("#menu");
+const gombok = document.querySelectorAll(".torles");
+
+// jQuery
+$menu.addClass("nyitva");
+console.log("jQuery addClass után hasClass:", $menu.hasClass("nyitva"));
+$menu.removeClass("nyitva");
+$menu.toggleClass("nyitva");
+console.log("jQuery toggleClass után hasClass:", $menu.hasClass("nyitva"));
+
+// natív
+menu.classList.add("nyitva");
+menu.classList.remove("nyitva");
+menu.classList.toggle("nyitva");
+console.log("natív toggle után contains:", menu.classList.contains("nyitva"));
+
+const szelesKepernyo = window.innerWidth >= 768;
+menu.classList.toggle("nyitva", szelesKepernyo);
+console.log(`toggle("nyitva", ${szelesKepernyo}) után contains:`, menu.classList.contains("nyitva"));
+
+gombok.forEach((gomb) => gomb.classList.add("aktiv"));
+console.log("aktiv osztályú gombok:", document.querySelectorAll(".torles.aktiv").length);
+</script>
+
+<!-- .data és dataset -->
+<script type="module">
+const console = naplo("k-data");
+const szin = () => getComputedStyle(document.querySelector("#kosar")).color;
+
+// jQuery
+console.log('$("#kosar").data("termekId"):', $("#kosar").data("termekId"), typeof $("#kosar").data("termekId"));
+console.log('$("#kosar").data("akcios"):', $("#kosar").data("akcios"), typeof $("#kosar").data("akcios"));
+
+// natív
+const kosar = document.querySelector("#kosar");
+console.log("kosar.dataset.termekId:", kosar.dataset.termekId, typeof kosar.dataset.termekId);
+console.log("kosar.dataset.akcios:", kosar.dataset.akcios, typeof kosar.dataset.akcios);
+console.log("Number(kosar.dataset.termekId):", Number(kosar.dataset.termekId));
+console.log('kosar.dataset.akcios === "true":', kosar.dataset.akcios === "true");
+
+// A cikkben leírt kísérlet: írás jQueryvel, aztán natívan
+console.log("szín kezdetben:", szin());
+$("#kosar").data("akcios", false);
+console.log('$("#kosar").data("akcios", false) után:', szin(), "| attribútum:", kosar.getAttribute("data-akcios"));
+kosar.dataset.akcios = "false";
+console.log('kosar.dataset.akcios = "false" után:', szin(), "| attribútum:", kosar.getAttribute("data-akcios"));
+
+kosar.setAttribute("aria-expanded", "true");
+console.log('getAttribute("aria-expanded"):', kosar.getAttribute("aria-expanded"));
+</script>
+
+<!-- .each, forEach, for...of -->
+<script type="module">
+const console = naplo("k-each");
+
+// jQuery
+$(".lepes").each(function (index, elem) {
+  $(elem).attr("data-sorszam", index + 1);
+});
+console.log("jQuery után:", [...document.querySelectorAll(".lepes")].map((l) => l.dataset.sorszam).join(", "));
+
+// natív
+document.querySelectorAll(".lepes").forEach((lepes, index) => {
+  lepes.dataset.sorszam = index + 1;
+});
+console.log("natív után:", [...document.querySelectorAll(".lepes")].map((l) => l.dataset.sorszam).join(", "));
+
+for (const lepes of document.querySelectorAll(".lepes")) {
+  console.log("for...of:", lepes.dataset.sorszam);
+  if (lepes.dataset.sorszam === "2") {
+    break;
+  }
+}
+</script>
+
+<!-- $.ajax és fetch -->
+<script type="module">
+const console = naplo("k-ajax");
+
+// jQuery
+$.ajax({ url: "/api/termekek", dataType: "json" })
+  .done((termekek) => console.log(termekek))
+  .fail(() => console.log("Hiba"));
+
+// natív
+async function termekekBetoltese() {
+  const valasz = await fetch("/api/termekek");
+
+  if (!valasz.ok) {
+    throw new Error(`HTTP ${valasz.status}`);
+  }
+
+  return valasz.json();
+}
+
+console.log("fetch:", await termekekBetoltese());
+</script>
+
+<!-- .fadeIn() és animate() -->
+<script type="module">
+const console = naplo("k-fade");
+
+document.querySelector("#jq-fade").addEventListener("click", () => {
+    // jQuery
+    $("#uzenet").fadeIn();
+    console.log("jQuery .fadeIn() elindult");
+});
+
+// natív
+const uzenet = document.querySelector("#uzenet");
+
+document.querySelector("#nativ-be").addEventListener("click", () => {
+    uzenet.hidden = false;
+    uzenet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
+    console.log("natív megjelenítés elindult");
+});
+
+document.querySelector("#nativ-ki").addEventListener("click", async () => {
+    const animacio = uzenet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
+    await animacio.finished;
+    uzenet.hidden = true;
+    console.log("natív eltüntetés kész, hidden:", uzenet.hidden);
+});
+
+// Ragasztó: a jQuery inline display stílust tesz az elemre, ami a hidden attribútumot is felülírja
+document.querySelector("#alaphelyzet").addEventListener("click", () => {
+    uzenet.removeAttribute("style");
+    uzenet.hidden = true;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind 4: kaszkád rétegek, @apply és Blade-komponensek – példák</title>
+<link rel="icon" href="data:,">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+/* Ragasztó: a blog kiemelőszínei a konfigurációs cikkből */
+@theme {
+    --color-accent: var(--color-green-700);
+    --color-accent-strong: var(--color-green-800);
+}
+
+/* A cikkből: @apply egy rétegen kívüli saját osztályban */
+.btn-primary {
+    @apply inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong;
+}
+
+/* Ragasztó: görgetősáv */
+@layer base {
+    html, pre { scrollbar-color: var(--color-zinc-400) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--color-zinc-400); border-radius: 5px; }
+    @media (prefers-color-scheme: dark) {
+        html, pre { scrollbar-color: var(--color-zinc-700) transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-zinc-700); }
+    }
+}
+</style>
+
+<!-- A cikk két változata a link színére. Sima CSS, a Tailwindtől függetlenül; az oldal kapcsolója
+     mindig csak az egyiket hagyja bekapcsolva. A @layer base ugyanabba a rétegbe kerül, mint a Tailwind base rétege. -->
+<style id="retegen-kivul">
+/* Rétegen kívül van, ezért erősebb a Tailwind osztályainál */
+a {
+    color: blue;
+}
+</style>
+<style id="base-retegben">
+@layer base {
+    a {
+        color: var(--color-accent);
+    }
+}
+</style>
+<script>
+    // Ragasztó: alapból a rétegen kívüli változat él (a <style>-nak nincs disabled attribútuma, csak tulajdonsága)
+    document.querySelector("#base-retegben").disabled = true;
+</script>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+<div class="mx-auto max-w-3xl space-y-6 p-6">
+    <header>
+        <h1 class="text-2xl font-semibold">Tailwind 4: kaszkád rétegek, @apply és Blade-komponensek</h1>
+        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">A „Tailwind 4: kaszkád rétegek, @apply és Blade-komponensek” cikk példái, a Tailwind böngészős buildjével. A Blade-komponensekből csak a kész HTML és CSS van itt, a PHP-oldal Laravelben fut.</p>
+    </header>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">A rétegek sorrendje</h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">A Tailwind által ebben a böngészőben lefordított CSS legfelső szintű rétegei, sorrendben:</p>
+        <pre id="retegek" class="mt-2 overflow-x-auto rounded bg-zinc-100 p-3 text-sm dark:bg-zinc-800">…</pre>
+    </section>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">A leggyakoribb hiba: rétegen kívüli CSS</h2>
+        <fieldset class="mt-2 space-y-1 text-sm">
+            <legend class="sr-only">Melyik CSS legyen bekapcsolva?</legend>
+            <label class="flex items-center gap-2"><input type="radio" name="valtozat" value="retegen-kivul" checked> <code>a { color: blue; }</code> rétegen kívül</label>
+            <label class="flex items-center gap-2"><input type="radio" name="valtozat" value="base-retegben"> ugyanez <code>@layer base</code>-ben, kiemelőszínnel</label>
+        </fieldset>
+        <ul class="mt-3 space-y-1">
+            <li><a id="link-sima" href="#">Sima link, osztály nélkül</a></li>
+            <li><a id="link-accent" class="text-accent" href="#">&lt;a class="text-accent"&gt;</a></li>
+            <li><a id="link-zinc" class="text-zinc-500" href="#">&lt;a class="text-zinc-500"&gt;</a></li>
+        </ul>
+    </section>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">Mikor jó az @apply?</h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">A <code>.btn-primary</code> rétegen kívül van, ezért a mellé írt <code>px-6</code> veszít: a két gomb vízszintes belső térköze ugyanannyi.</p>
+        <div class="mt-3 flex flex-wrap gap-3">
+            <button id="btn" class="btn-primary">.btn-primary</button>
+            <button id="btn-px6" class="btn-primary px-6">.btn-primary px-6</button>
+        </div>
+        <p class="mt-3 text-xs text-zinc-500">A <code>@reference</code> egy Vue/Svelte <code>&lt;style&gt;</code> blokkba vagy CSS-modulba kell, a buildnek szól; itt csak mutatom:</p>
+<pre class="mt-1 overflow-x-auto rounded bg-zinc-100 p-3 text-sm dark:bg-zinc-800"><code>@reference "../../css/app.css";
+
+h1 {
+    @apply text-2xl font-bold text-accent;
+}</code></pre>
+    </section>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">Blade-komponens: amit a böngésző kap</h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">A cikk <code>&lt;x-button&gt;</code> komponense ezt a HTML-t rendereli (a <code>merge()</code> a komponens osztályai mögé fűzi a kívülről kapottakat):</p>
+        <div class="mt-3 flex flex-wrap gap-3">
+            <!-- <x-button>Mentés</x-button> -->
+            <button type="button" id="x-primary" class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 bg-accent text-white hover:bg-accent-strong">Mentés</button>
+            <!-- <x-button variant="secondary" class="w-full sm:w-auto">Mégse</x-button> -->
+            <button type="button" id="x-secondary" class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 w-full sm:w-auto">Mégse</button>
+            <!-- <x-button variant="ghost">Mégse</x-button> -->
+            <button type="button" id="x-ghost" class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">Ghost</button>
+        </div>
+
+        <h3 class="mt-5 font-semibold">Mi lesz az ütköző osztályokkal?</h3>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">A komponensben <code>px-4</code> van. Hogy a kívülről kapott érték győz-e, a lefordított CSS sorrendje dönti el, nem a HTML-é:</p>
+        <div class="mt-3 flex flex-wrap gap-3">
+            <!-- <x-button class="px-6">…</x-button> -->
+            <button type="button" id="utkozo-px6" class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 bg-accent text-white hover:bg-accent-strong px-6">class="px-6"</button>
+            <!-- <x-button class="px-2">…</x-button> -->
+            <button type="button" id="utkozo-px2" class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 bg-accent text-white hover:bg-accent-strong px-2">class="px-2"</button>
+            <!-- <x-button class="px-2!">…</x-button> -->
+            <button type="button" id="utkozo-px2-important" class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 bg-accent text-white hover:bg-accent-strong px-2!">class="px-2!"</button>
+        </div>
+        <p id="utkozo-eredmeny" class="mt-2 font-mono text-xs text-zinc-500"></p>
+    </section>
+</div>
+<script type="module">
+    // Ragasztó: a rétegváltozat kapcsolója
+    document.querySelectorAll('input[name="valtozat"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+            document.querySelector("#retegen-kivul").disabled = radio.value !== "retegen-kivul";
+            document.querySelector("#base-retegben").disabled = radio.value !== "base-retegben";
+        });
+    });
+
+    // Ragasztó: a lefordított CSS rétegei és az ütköző osztályok mérése, amikor a Tailwind kész
+    function kiir() {
+        const tw = [...document.querySelectorAll("style:not([type]):not([id])")].at(-1)?.sheet;
+        if (!tw) return;
+        const retegek = [...tw.cssRules]
+            .filter((szabaly) => szabaly instanceof CSSLayerStatementRule || szabaly instanceof CSSLayerBlockRule)
+            .map((szabaly) => szabaly instanceof CSSLayerStatementRule ? `@layer ${szabaly.nameList.join(", ")};` : `@layer ${szabaly.name} { … }`);
+        document.querySelector("#retegek").textContent = retegek.join("\n");
+
+        const px = (id) => getComputedStyle(document.getElementById(id)).paddingLeft;
+        document.querySelector("#utkozo-eredmeny").textContent =
+            `px-6 mellett: ${px("utkozo-px6")} · px-2 mellett: ${px("utkozo-px2")} · px-2! mellett: ${px("utkozo-px2-important")} (px-4 = 16px)`;
+    }
+
+    new MutationObserver(kiir).observe(document.head, { childList: true, subtree: true, characterData: true });
+    kiir();
+</script>
+</body>
+</html>

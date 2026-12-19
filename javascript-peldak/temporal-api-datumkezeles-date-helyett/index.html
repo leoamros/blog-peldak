@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal: dátum és idő JavaScriptben – példák</title>
+<link rel="icon" href="data:,">
+<style>
+    :root { color-scheme: light dark; --hatter: #fafafa; --doboz: #fff; --szoveg: #18181b; --halvany: #52525b; --keret: #d4d4d8; --kiemelo: #15803d; --hiba: #dc2626; }
+    @media (prefers-color-scheme: dark) {
+        :root { --hatter: #09090b; --doboz: #18181b; --szoveg: #f4f4f5; --halvany: #a1a1aa; --keret: #3f3f46; --kiemelo: #4ade80; --hiba: #f87171; }
+    }
+    html, .kimenet { scrollbar-color: var(--keret) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--keret); border-radius: 5px; }
+    body { margin: 0 auto; max-width: 48rem; padding: 1.5rem; font: 16px/1.6 system-ui, sans-serif; background: var(--hatter); color: var(--szoveg); }
+    h1 { font-size: 1.6rem; line-height: 1.25; }
+    h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+    section { margin: 1rem 0; padding: 1rem; border: 1px solid var(--keret); border-radius: .5rem; background: var(--doboz); }
+    .megjegyzes { color: var(--halvany); font-size: .9rem; }
+    .kimenet { margin: .75rem 0 0; padding: .5rem .75rem; min-height: 1.5em; overflow: auto; border-radius: .375rem; background: var(--hatter); font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+    .kimenet .ok::before { content: "✓ "; color: var(--kiemelo); }
+    .kimenet .hiba { color: var(--hiba); }
+    #tamogatas { font-weight: 600; }
+</style>
+<script>
+    // Ragasztó: a példák kimenete a saját dobozukba íródik ki.
+    // vart(ertek, elvart): kiírja az értéket, és jelzi, ha eltér attól, amit a cikk ír.
+    function naplo(id) {
+        const cel = document.getElementById(id);
+        const formaz = (ertek) => {
+            if (typeof ertek === "string") return ertek;
+            if (ertek instanceof Error) return `${ertek.name}: ${ertek.message}`;
+            try { return JSON.stringify(ertek); } catch { return String(ertek); }
+        };
+        const ir = (osztaly, ertekek) => {
+            const sor = document.createElement("div");
+            sor.className = osztaly;
+            sor.textContent = ertekek.map(formaz).join(" ");
+            cel.append(sor);
+        };
+        return {
+            ...console,
+            log: (...a) => { console.log(...a); ir("", a); },
+            vart: (ertek, elvart) => {
+                const egyezik = JSON.stringify(ertek) === JSON.stringify(elvart);
+                ir(egyezik ? "ok" : "hiba", egyezik ? [ertek] : [ertek, "← a cikk szerint:", elvart]);
+            },
+            dob: (fuggveny, elvartHiba) => {
+                try {
+                    fuggveny();
+                    ir("hiba", ["nem dobott hibát, a cikk szerint:", elvartHiba]);
+                } catch (hiba) {
+                    ir(hiba.name === elvartHiba ? "ok" : "hiba", [hiba]);
+                }
+            },
+        };
+    }
+</script>
+</head>
+<body>
+<h1>Temporal: dátum és idő JavaScriptben</h1>
+<p class="megjegyzes">A „Temporal: dátum és idő JavaScriptben, a Date helyett” cikk példái. A pipával jelölt sorok azt adják, amit a cikk ír; ha valami eltér, piros, és mellette a cikkbeli érték.</p>
+<p id="tamogatas">Temporal ebben a böngészőben: …</p>
+
+<section>
+    <h2>Mi a baj a Date-tel?</h2>
+    <pre class="kimenet" id="k-date"></pre>
+</section>
+<section>
+    <h2>Hónapok hozzáadása, ahogy elvárnád</h2>
+    <pre class="kimenet" id="k-honap"></pre>
+</section>
+<section>
+    <h2>Időzónák és a nyári időszámítás</h2>
+    <pre class="kimenet" id="k-zona"></pre>
+</section>
+<section>
+    <h2>Különbségek és időtartamok</h2>
+    <pre class="kimenet" id="k-kulonbseg"></pre>
+</section>
+<section>
+    <h2>Összehasonlítás: ne a &lt; jelet használd</h2>
+    <pre class="kimenet" id="k-osszehasonlitas"></pre>
+</section>
+<section>
+    <h2>Együttélés a Date-tel és a szerverrel</h2>
+    <pre class="kimenet" id="k-date-temporal"></pre>
+</section>
+<section>
+    <h2>És a Safari?</h2>
+    <pre class="kimenet" id="k-safari"></pre>
+</section>
+
+<!-- És a Safari? A támogatás ellenőrzése (ez Temporal nélkül is lefut) -->
+<script type="module">
+const console = naplo("k-safari");
+
+if (typeof Temporal !== "undefined") {
+  // Temporal-os út
+  console.log("Temporal-os út: a böngésző ismeri a Temporalt.");
+} else {
+  // a régi, Date-es megoldás
+  console.log("Date-es út: ebben a böngészőben nincs Temporal (polyfill kell).");
+}
+
+document.querySelector("#tamogatas").textContent =
+    `Temporal ebben a böngészőben: ${typeof Temporal !== "undefined" ? "van" : "NINCS – a lenti példák hibát dobnak"}`;
+</script>
+
+<!-- Mi a baj a Date-tel? -->
+<script type="module">
+const console = naplo("k-date");
+
+const d = new Date(2026, 0, 31); // 2026. január 31. (a 0 a január!)
+d.setMonth(1);                   // február
+console.vart(d.toDateString(), "Tue Mar 03 2026");
+</script>
+
+<!-- Hónapok hozzáadása -->
+<script type="module">
+const console = naplo("k-honap");
+
+const d = Temporal.PlainDate.from("2026-01-31");
+
+console.vart(d.add({ months: 1 }).toString(), "2026-02-28");
+console.dob(() => d.add({ months: 1 }, { overflow: "reject" }), "RangeError");
+
+console.vart(d.with({ day: 1 }).toString(), "2026-01-01"); // a hónap első napja
+
+console.log("A szövegből:");
+console.dob(() => Temporal.PlainDate.from("2026-02-30"), "RangeError");
+console.vart(Temporal.PlainDate.from({ year: 2026, month: 2, day: 30 }).toString(), "2026-02-28");
+console.dob(() => Temporal.PlainDate.from({ year: 2026, month: 2, day: 30 }, { overflow: "reject" }), "RangeError");
+console.vart(d.toString(), "2026-01-31"); // a d nem változott
+</script>
+
+<!-- Időzónák -->
+<script type="module">
+const console = naplo("k-zona");
+
+const z = Temporal.ZonedDateTime.from("2026-03-28T12:00[Europe/Budapest]");
+
+console.vart(z.add({ days: 1 }).toString(), "2026-03-29T12:00:00+02:00[Europe/Budapest]");
+
+console.vart(z.add({ hours: 24 }).toString(), "2026-03-29T13:00:00+02:00[Europe/Budapest]");
+
+console.vart(Temporal.ZonedDateTime.from("2026-03-29T02:30[Europe/Budapest]").toString(),
+    "2026-03-29T03:30:00+02:00[Europe/Budapest]");
+
+console.vart(z.withTimeZone("America/New_York").toString(), "2026-03-28T07:00:00-04:00[America/New_York]");
+</script>
+
+<!-- Különbségek és időtartamok -->
+<script type="module">
+const console = naplo("k-kulonbseg");
+
+const ma = Temporal.PlainDate.from("2026-12-11");
+const hatarido = Temporal.PlainDate.from("2027-03-17");
+
+console.vart(ma.until(hatarido).toString(), "P96D");
+console.vart(ma.until(hatarido, { largestUnit: "months" }).toString(), "P3M6D");
+
+console.vart(Temporal.Duration.from({ hours: 1, minutes: 90 })
+  .round({ largestUnit: "hours" })
+  .toString(), "PT2H30M");
+
+console.vart(Temporal.Duration.from("PT90M").total("minutes"), 90);
+</script>
+
+<!-- Összehasonlítás -->
+<script type="module">
+const console = naplo("k-osszehasonlitas");
+
+// Ragasztó: ugyanaz a két dátum, mint az előző példában
+const ma = Temporal.PlainDate.from("2026-12-11");
+const hatarido = Temporal.PlainDate.from("2027-03-17");
+
+console.dob(() => ma < hatarido, "TypeError");
+
+console.vart(Temporal.PlainDate.compare(ma, hatarido), -1);
+
+console.vart(["2027-01-04", "2026-12-31", "2026-12-14"]
+  .map((s) => Temporal.PlainDate.from(s))
+  .sort(Temporal.PlainDate.compare)
+  .map(String), ["2026-12-14", "2026-12-31", "2027-01-04"]);
+
+console.vart(ma.equals(Temporal.PlainDate.from("2026-12-11")), true);
+</script>
+
+<!-- Együttélés a Date-tel és a szerverrel -->
+<script type="module">
+const console = naplo("k-date-temporal");
+
+// Ragasztó: ugyanaz a dátum, mint az előző példákban
+const ma = Temporal.PlainDate.from("2026-12-11");
+
+console.vart(new Date("2026-12-11T09:00:00Z")
+  .toTemporalInstant()
+  .toZonedDateTimeISO("Europe/Budapest")
+  .toString(), "2026-12-11T10:00:00+01:00[Europe/Budapest]");
+
+const vissza = new Date(Temporal.Now.instant().epochMilliseconds); // vissza Date-be
+console.log("vissza Date-be:", vissza instanceof Date, vissza.toISOString());
+
+console.vart(Temporal.Instant.from("2026-12-11T10:00:00+01:00").toString(), "2026-12-11T09:00:00Z");
+console.vart(JSON.stringify({ d: ma }), '{"d":"2026-12-11"}');
+
+console.vart(ma.toLocaleString("hu-HU", { dateStyle: "long" }), "2026. december 11.");
+</script>
+</body>
+</html>

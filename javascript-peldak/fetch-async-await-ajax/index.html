@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>AJAX 2026-ban: fetch(), async/await és CSRF – példák</title>
+<link rel="icon" href="data:,">
+<style>
+    :root { color-scheme: light dark; --hatter: #fafafa; --doboz: #fff; --szoveg: #18181b; --halvany: #52525b; --keret: #d4d4d8; --kiemelo: #15803d; --hiba: #dc2626; }
+    @media (prefers-color-scheme: dark) {
+        :root { --hatter: #09090b; --doboz: #18181b; --szoveg: #f4f4f5; --halvany: #a1a1aa; --keret: #3f3f46; --kiemelo: #4ade80; --hiba: #f87171; }
+    }
+    html, .kimenet { scrollbar-color: var(--keret) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--keret); border-radius: 5px; }
+    body { margin: 0 auto; max-width: 48rem; padding: 1.5rem; font: 16px/1.6 system-ui, sans-serif; background: var(--hatter); color: var(--szoveg); }
+    h1 { font-size: 1.6rem; line-height: 1.25; }
+    h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+    section { margin: 1rem 0; padding: 1rem; border: 1px solid var(--keret); border-radius: .5rem; background: var(--doboz); }
+    .megjegyzes { color: var(--halvany); font-size: .9rem; }
+    .kimenet { margin: .75rem 0 0; padding: .5rem .75rem; min-height: 1.5em; overflow: auto; border-radius: .375rem; background: var(--hatter); font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+    .kimenet .hiba { color: var(--hiba); }
+    button, input, select { padding: .35rem .75rem; border: 1px solid var(--keret); border-radius: .375rem; background: var(--doboz); color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--kiemelo); }
+    :focus-visible { outline: 2px solid var(--kiemelo); outline-offset: 2px; }
+    #uzenet { font-weight: 600; }
+</style>
+<script>
+    // Ragasztó: a példák console.log()/console.error() hívásai a saját dobozukba is kiíródnak.
+    function naplo(id) {
+        const cel = document.getElementById(id);
+        const formaz = (ertek) => {
+            if (typeof ertek === "string") return ertek;
+            if (ertek instanceof Error) return `${ertek.name}: ${ertek.message}`;
+            try { return JSON.stringify(ertek); } catch { return String(ertek); }
+        };
+        const ir = (osztaly, ertekek) => {
+            const sor = document.createElement("div");
+            sor.className = osztaly;
+            sor.textContent = ertekek.map(formaz).join(" ");
+            cel.append(sor);
+        };
+        return { ...console, log: (...a) => { console.log(...a); ir("", a); }, error: (...a) => ir("hiba", a) };
+    }
+</script>
+</head>
+<body>
+<h1>AJAX 2026-ban: fetch(), async/await és CSRF</h1>
+<p class="megjegyzes">Az „AJAX 2026-ban: fetch(), async/await és Laravel CSRF” cikk példái. A szerver a mappa <code>server.php</code>-ja (<code>php -S 127.0.0.1:8000 server.php</code>), Laravel nélkül.</p>
+
+<section>
+    <h2>Az alap</h2>
+    <button id="alap">termekek()</button>
+    <pre class="kimenet" id="k-alap"></pre>
+</section>
+
+<section>
+    <h2>A buktató: a 404 nem hiba</h2>
+    <label>A <code>/api/termekek</code> válasza:
+        <select id="szimulalt-hiba">
+            <option value="0">200, JSON</option>
+            <option value="404">404, HTML hibaoldal</option>
+            <option value="500">500, HTML hibaoldal</option>
+        </select>
+    </label>
+    <p>
+        <button id="nyers">Ellenőrzés nélkül (az alap termekek())</button>
+        <button id="ellenorzott">kerdez() a try/catch-csel</button>
+    </p>
+    <pre class="kimenet" id="k-buktato"></pre>
+</section>
+
+<section>
+    <h2>JSON küldése</h2>
+    <button id="kosarba">POST /api/kosar</button>
+    <pre class="kimenet" id="k-json"></pre>
+</section>
+
+<section>
+    <h2>Időkorlát: AbortSignal.timeout()</h2>
+    <p class="megjegyzes">A <code>/api/jelentes</code> 6 másodperc után válaszol, a példa 5 másodpercet vár.</p>
+    <button id="jelentes">GET /api/jelentes</button>
+    <pre class="kimenet" id="k-idokorlat"></pre>
+</section>
+
+<section>
+    <h2>Megszakítás: AbortController a keresőben</h2>
+    <p class="megjegyzes">Gépelj gyorsan (pl. „alm”): a szerver minden kérésre 300 ms-ot vár, az előző kérést az új leütés megszakítja.</p>
+    <input id="kereso" type="search" placeholder="Keresés…" autocomplete="off">
+    <pre class="kimenet" id="k-kereso"></pre>
+</section>
+
+<section>
+    <h2>Végpont CSRF-tokennel</h2>
+    <form id="hirlevel" novalidate>
+        <input id="email" type="email" placeholder="email@pelda.hu">
+        <button>Feliratkozás</button>
+    </form>
+    <p id="uzenet" aria-live="polite"></p>
+    <p>
+        <button id="lejarat">Munkamenet lejárata (új token a szerveren)</button>
+        <button id="accept-nelkul">Ugyanez Accept fejléc nélkül (hibás e-maillel)</button>
+    </p>
+    <pre class="kimenet" id="k-csrf"></pre>
+</section>
+
+<!-- Az alap -->
+<script type="module">
+const console = naplo("k-alap");
+
+async function termekek() {
+  const valasz = await fetch("/api/termekek");
+  const adat = await valasz.json();
+
+  return adat;
+}
+
+document.querySelector("#alap").addEventListener("click", async () => {
+    try {
+        console.log(await termekek());
+    } catch (hiba) {
+        console.error(hiba);
+    }
+});
+</script>
+
+<!-- A buktató: a 404 nem hiba -->
+<script type="module">
+const console = naplo("k-buktato");
+
+// Ragasztó: a választott hibát sütiben kapja meg a szerver
+const valaszto = document.querySelector("#szimulalt-hiba");
+valaszto.addEventListener("change", () => {
+    document.cookie = `szimulalt_hiba=${valaszto.value}; path=/; SameSite=Lax`;
+});
+document.cookie = "szimulalt_hiba=0; path=/; SameSite=Lax";
+
+async function termekek() {
+  const valasz = await fetch("/api/termekek");
+  const adat = await valasz.json();
+
+  return adat;
+}
+
+async function kerdez(url, beallitasok = {}) {
+  const valasz = await fetch(url, beallitasok);
+
+  if (!valasz.ok) {
+    throw new Error(`HTTP ${valasz.status}: ${url}`);
+  }
+
+  return valasz.json();
+}
+
+document.querySelector("#nyers").addEventListener("click", async () => {
+    try {
+        console.log("termekek():", await termekek());
+    } catch (hiba) {
+        console.error("termekek():", hiba); // 404/500-ra: SyntaxError a json()-ból
+    }
+});
+
+document.querySelector("#ellenorzott").addEventListener("click", async () => {
+try {
+  const lista = await kerdez("/api/termekek");
+  console.log(lista);
+} catch (hiba) {
+  console.error(hiba.message); // "HTTP 404: /api/termekek"
+}
+});
+</script>
+
+<!-- JSON küldése -->
+<script type="module">
+const console = naplo("k-json");
+
+document.querySelector("#kosarba").addEventListener("click", async () => {
+const valasz = await fetch("/api/kosar", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+  },
+  body: JSON.stringify({ termekId: 42, darab: 1 }),
+});
+
+    console.log(valasz.status, await valasz.json());
+});
+</script>
+
+<!-- Időkorlát -->
+<script type="module">
+const console = naplo("k-idokorlat");
+
+document.querySelector("#jelentes").addEventListener("click", async () => {
+    console.log("kérés elindult…");
+try {
+  const valasz = await fetch("/api/jelentes", {
+    signal: AbortSignal.timeout(5000),
+  });
+  // ...
+  console.log("válasz:", valasz.status);
+} catch (hiba) {
+  if (hiba.name === "TimeoutError") {
+    console.log("5 másodperc alatt nem jött válasz.");
+  }
+}
+});
+</script>
+
+<!-- Megszakítás a keresőben -->
+<script type="module">
+const console = naplo("k-kereso");
+
+async function kerdez(url, beallitasok = {}) {
+  const valasz = await fetch(url, beallitasok);
+
+  if (!valasz.ok) {
+    throw new Error(`HTTP ${valasz.status}: ${url}`);
+  }
+
+  return valasz.json();
+}
+
+const kereso = document.querySelector("#kereso");
+let elozoKeres;
+
+kereso.addEventListener("input", async () => {
+  elozoKeres?.abort();
+  elozoKeres = new AbortController();
+
+  const parameterek = new URLSearchParams({ q: kereso.value });
+
+  try {
+    const talalatok = await kerdez(`/kereses?${parameterek}`, {
+      signal: elozoKeres.signal,
+    });
+    // találatok kiírása
+    console.log(`„${talalatok.q}”:`, talalatok.talalatok.join(", ") || "nincs találat");
+  } catch (hiba) {
+    if (hiba.name === "AbortError") {
+      console.log(`megszakítva: „${parameterek.get("q")}”`); // ragasztó: hogy lásd
+      return; // mi szakítottuk meg, nem hiba
+    }
+    throw hiba;
+  }
+});
+</script>
+
+<!-- Laravel-végpont CSRF-tokennel -->
+<script type="module">
+const console = naplo("k-csrf");
+const mezo = document.querySelector("#email");
+const uzenet = document.querySelector("#uzenet");
+
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+class HttpHiba extends Error {
+  constructor(valasz, tartalom) {
+    super(`HTTP ${valasz.status}`);
+    this.name = "HttpHiba";
+    this.status = valasz.status;
+    this.tartalom = tartalom;
+  }
+}
+
+async function kuld(url, adat, idokorlat = 10000) {
+  const valasz = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "X-CSRF-TOKEN": csrfToken,
+    },
+    body: JSON.stringify(adat),
+    signal: AbortSignal.timeout(idokorlat),
+  });
+
+  const json = valasz.headers.get("Content-Type")?.includes("application/json");
+  const tartalom = json ? await valasz.json() : null;
+
+  if (!valasz.ok) {
+    throw new HttpHiba(valasz, tartalom);
+  }
+
+  return tartalom;
+}
+
+document.querySelector("#hirlevel").addEventListener("submit", async (event) => {
+    event.preventDefault();
+try {
+  const eredmeny = await kuld("/hirlevel", { email: mezo.value });
+  uzenet.textContent = eredmeny.uzenet;
+} catch (hiba) {
+  if (hiba.name === "TimeoutError") {
+    uzenet.textContent = "A szerver nem válaszolt, próbáld újra.";
+  } else if (hiba.status === 422) {
+    uzenet.textContent = hiba.tartalom.errors.email[0];
+  } else if (hiba.status === 419) {
+    uzenet.textContent = "Lejárt a munkamenet, töltsd újra az oldalt.";
+  } else {
+    throw hiba;
+  }
+}
+    console.log(`„${mezo.value}” →`, uzenet.textContent);
+});
+
+// Ragasztó: lejárt munkamenet (a szerver új tokent kap, ez az oldal még a régit küldi)
+document.querySelector("#lejarat").addEventListener("click", async () => {
+    await fetch("/munkamenet-lejarat", { method: "POST" });
+    console.log("A munkamenet lejárt, a következő küldés 419-et kap.");
+});
+
+// Ragasztó: a cikk „Miért kell az Accept fejléc?” része, kipróbálva
+document.querySelector("#accept-nelkul").addEventListener("click", async () => {
+    const valasz = await fetch("/hirlevel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrfToken },
+        body: JSON.stringify({ email: mezo.value }),
+    });
+    console.log(`Accept nélkül: status ${valasz.status}, ok: ${valasz.ok}, redirected: ${valasz.redirected}`);
+    try {
+        await valasz.json();
+    } catch (hiba) {
+        console.error(hiba);
+    }
+});
+</script>
+</body>
+</html>

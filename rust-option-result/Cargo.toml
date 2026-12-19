@@ -1,0 +1,18 @@
+[package]
+name = "rust-option-result"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# A példák tesztjei is fussanak a `cargo test`-tel.
+[[example]]
+name = "option"
+test = true
+
+[[example]]
+name = "result"
+test = true
+
+[[example]]
+name = "unwrap"
+test = true

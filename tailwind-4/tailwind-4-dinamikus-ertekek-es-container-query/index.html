@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind 4: dinamikus értékek, container query és 3D – példák</title>
+<link rel="icon" href="data:,">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+/* Ragasztó: a data-featured példa a blog kiemelőszínét használja (a konfigurációs cikkből) */
+@theme {
+    --color-accent: var(--color-green-700);
+}
+
+/* Ragasztó: görgetősáv (az oldalé és az átméretezhető dobozé) */
+@layer base {
+    html, .resize-x { scrollbar-color: var(--color-zinc-400) transparent; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--color-zinc-400); border-radius: 5px; }
+    @media (prefers-color-scheme: dark) {
+        html, .resize-x { scrollbar-color: var(--color-zinc-700) transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-zinc-700); }
+    }
+}
+</style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+<div class="mx-auto max-w-3xl space-y-6 p-6">
+    <header>
+        <h1 class="text-2xl font-semibold">Tailwind 4: dinamikus értékek, container query és 3D</h1>
+        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">A „Tailwind 4: dinamikus értékek, container query és 3D” cikk példái, a Tailwind böngészős buildjével. A szürke címkék a ragasztó, a keretes dobozok a cikk HTML-je.</p>
+    </header>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">Dinamikus értékek</h2>
+        <div id="dinamikus" class="mt-17 gap-11 w-128 max-w-full bg-zinc-100 p-2 text-sm dark:bg-zinc-800">
+            <!-- margin-top: calc(var(--spacing) * 17) -->
+            <!-- gap: calc(var(--spacing) * 11) -->
+            <!-- width: calc(var(--spacing) * 128) -->
+            mt-17 gap-11 w-128 (a <code>max-w-full</code> ragasztó, hogy mobilon ne lógjon ki)
+        </div>
+
+        <p class="mt-4 text-xs text-zinc-500">Tailwind 3-as írásmód (a 4-esben is működik):</p>
+        <div id="racs-3" class="grid grid-cols-[repeat(14,minmax(0,1fr))] z-[60] gap-1 text-center text-xs">
+            <span class="bg-zinc-200 dark:bg-zinc-700">1</span><span class="bg-zinc-200 dark:bg-zinc-700">2</span><span class="bg-zinc-200 dark:bg-zinc-700">3</span><span class="bg-zinc-200 dark:bg-zinc-700">…</span>
+        </div>
+        <p class="mt-2 text-xs text-zinc-500">Tailwind 4:</p>
+        <div id="racs-4" class="grid grid-cols-14 z-60 gap-1 text-center text-xs">
+            <span class="bg-zinc-200 dark:bg-zinc-700">1</span><span class="bg-zinc-200 dark:bg-zinc-700">2</span><span class="bg-zinc-200 dark:bg-zinc-700">3</span><span class="bg-zinc-200 dark:bg-zinc-700">…</span>
+        </div>
+
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">
+            <article id="kiemelt" data-featured class="border-zinc-200 data-featured:border-accent data-featured:bg-accent/5 border-2 rounded p-3 text-sm">
+                data-featured: kiemelt keret és háttér
+            </article>
+            <article id="nem-kiemelt" class="border-zinc-200 data-featured:border-accent data-featured:bg-accent/5 border-2 rounded p-3 text-sm dark:border-zinc-700">
+                data-featured nélkül
+            </article>
+            <article id="piszkozat" data-status="draft" class="data-[status=draft]:opacity-60 border-2 border-zinc-200 rounded p-3 text-sm dark:border-zinc-700">
+                data-status="draft": halványabb
+            </article>
+        </div>
+    </section>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">@container query</h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Ugyanaz a kártya háromszor: keskeny és széles dobozban, és egy átméretezhetőben (húzd a jobb alsó sarkát). A képernyő szélessége közben ugyanaz.</p>
+
+        <p class="mt-4 text-xs text-zinc-500">20rem széles doboz:</p>
+        <div id="keskeny" class="w-80 max-w-full rounded border border-dashed border-zinc-300 p-2 dark:border-zinc-700">
+<div class="@container">
+    <article class="flex flex-col gap-4 @md:flex-row @md:items-center @lg:gap-8">
+        <img src="/borito.webp" alt="" class="w-full rounded-lg @md:w-48 @lg:w-64">
+        <div>
+            <h2 class="text-lg font-semibold @lg:text-xl">Cikk címe</h2>
+            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Rövid leírás...</p>
+        </div>
+    </article>
+</div>
+        </div>
+
+        <p class="mt-4 text-xs text-zinc-500">Teljes szélességű doboz:</p>
+        <div id="szeles" class="rounded border border-dashed border-zinc-300 p-2 dark:border-zinc-700">
+<div class="@container">
+    <article class="flex flex-col gap-4 @md:flex-row @md:items-center @lg:gap-8">
+        <img src="/borito.webp" alt="" class="w-full rounded-lg @md:w-48 @lg:w-64">
+        <div>
+            <h2 class="text-lg font-semibold @lg:text-xl">Cikk címe</h2>
+            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Rövid leírás...</p>
+        </div>
+    </article>
+</div>
+        </div>
+
+        <p class="mt-4 text-xs text-zinc-500">Átméretezhető doboz (a <code>@md</code> határa 28rem, a <code>@lg</code>-é 32rem):</p>
+        <div class="w-96 min-w-40 max-w-full resize-x overflow-auto rounded border border-dashed border-zinc-300 p-2 dark:border-zinc-700">
+<div class="@container">
+    <article class="flex flex-col gap-4 @md:flex-row @md:items-center @lg:gap-8">
+        <img src="/borito.webp" alt="" class="w-full rounded-lg @md:w-48 @lg:w-64">
+        <div>
+            <h2 class="text-lg font-semibold @lg:text-xl">Cikk címe</h2>
+            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Rövid leírás...</p>
+        </div>
+    </article>
+</div>
+        </div>
+    </section>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">Nevesített konténerek</h2>
+<main id="nevesitett" class="@container/main mt-2">
+    <div class="grid grid-cols-1 @2xl/main:grid-cols-2 gap-6">
+        <div class="@container/card">
+            <div class="p-4 @sm/card:p-6 rounded border border-zinc-300 dark:border-zinc-700">
+                <!-- Ez a card méretére reagál, a rács pedig a main-re -->
+                Első kártya: a rács a <code>main</code> szélességét nézi (42rem felett két oszlop), a belső térköz a kártyáét.
+            </div>
+        </div>
+        <div class="@container/card">
+            <div class="p-4 @sm/card:p-6 rounded border border-zinc-300 dark:border-zinc-700">
+                Második kártya
+            </div>
+        </div>
+    </div>
+</main>
+    </section>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">3D: hoverre megdőlő kártya</h2>
+        <div class="mt-4 max-w-sm">
+<div class="perspective-distant">
+    <div id="dolo" class="transform-3d transition-transform duration-300 hover:rotate-x-6 hover:-rotate-y-6 hover:translate-z-4">
+        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            3D kártya tartalma
+        </div>
+    </div>
+</div>
+        </div>
+    </section>
+
+    <section class="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <h2 class="font-semibold">Néhány kisebb újdonság</h2>
+
+        <p class="mt-3 text-xs text-zinc-500">field-sizing-content: írj bele több sort</p>
+        <textarea id="textarea" rows="2" class="field-sizing-content w-full rounded border border-zinc-300 p-2 dark:border-zinc-700">Gépelés közben nő</textarea>
+
+        <p class="mt-3 text-xs text-zinc-500">not-last:border-b</p>
+        <ul id="not-last">
+            <li class="not-last:border-b border-zinc-300 py-1 dark:border-zinc-700">Első</li>
+            <li class="not-last:border-b border-zinc-300 py-1 dark:border-zinc-700">Második</li>
+            <li class="not-last:border-b border-zinc-300 py-1 dark:border-zinc-700">Utolsó: nincs alsó vonal</li>
+        </ul>
+
+        <p class="mt-3 text-xs text-zinc-500">Szomszédos menüpontok sötétítése hoverre (érintőképernyőn nem jelenik meg)</p>
+        <ul class="group flex gap-4"><li class="transition group-hover:not-hover:opacity-50">Főoldal</li><li class="transition group-hover:not-hover:opacity-50">Blog</li><li class="transition group-hover:not-hover:opacity-50">Kapcsolat</li></ul>
+
+        <p class="mt-3 text-xs text-zinc-500">in-[.is-active]:font-bold</p>
+        <div class="is-active"><p><span id="in-aktiv" class="in-[.is-active]:font-bold">Egy is-active osztályú szülőben: félkövér</span></p></div>
+        <div><p><span id="in-nem" class="in-[.is-active]:font-bold">Nélküle: normál</span></p></div>
+    </section>
+</div>
+</body>
+</html>
