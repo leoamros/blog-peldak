@@ -7,7 +7,7 @@ Kicsi Laravel 13-alkalmazás, amely MCP szervert ad a Claude-nak (és minden má
 
 A cikkek Markdown-fájlok a `content/blog` mappában (adatbázis nélkül), a fájl neve a slug. A jövőbeli dátumú cikk ütemezett vázlatnak számít.
 
-A cikk, amihez a kód tartozik: [MCP szerver Laravelben: saját eszközök a Claude-nak](https://dev.leoamros.com/mcp-szerver-epitese-laravelben) (2026. december 28.)
+A cikk, amihez a kód tartozik: „MCP szerver Laravelben: saját eszközök a Claude-nak” (2026. december 28.)
 
 ## A fontos fájlok
 

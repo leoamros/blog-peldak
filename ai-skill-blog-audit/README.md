@@ -2,7 +2,7 @@
 
 Egy Agent Skills szabvány szerinti skill, ami publikálás előtt átnézi a Markdown-blogcikket. A pontosan ellenőrizhető dolgokat (a `description` hossza, a belső linkek) egy PHP-szkript nézi, a többit (kódblokkok, stílus) a nyelvi modell, a `SKILL.md` utasításai szerint.
 
-A cikk, ami végigvezet rajta: [Saját AI skill építése: így ellenőrzöm a blogcikkeimet](https://dev.leoamros.com/sajat-ai-skill-epitese-lepesrol-lepesre) (2027. január 19-én jelenik meg).
+A cikk, ami végigvezet rajta: „Saját AI skill építése: így ellenőrzöm a blogcikkeimet” (2027. január 19-én jelenik meg).
 
 ## Mi van benne
 

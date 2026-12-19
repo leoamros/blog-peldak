@@ -6,8 +6,8 @@ Ez a második cikk szerinti, Composerrel, névterekkel és Brain Monkey-tesztekk
 
 A két cikk, amihez a kód tartozik:
 
-- [AI-cikkíró bővítmény WordPressbe: a 7.0-s AI Client](https://dev.leoamros.com/ai-cikkiro-bovitmeny-wordpress-ai-client) (2026. december 23.)
-- [WordPress-bővítmény modern PHP-val: Composer és tesztek](https://dev.leoamros.com/wordpress-bovitmeny-composer-nevterek-tesztek) (2027. január 4.)
+- „AI-cikkíró bővítmény WordPressbe: a 7.0-s AI Client” (2026. december 23.)
+- „WordPress-bővítmény modern PHP-val: Composer és tesztek” (2027. január 4.)
 
 ## Mi kell hozzá?
 

@@ -11,7 +11,7 @@ A [Bootstrap-sorozatom](https://dev.leoamros.com/sorozat/bootstrap) példakódja
 | [5-resz-navbar](5-resz-navbar/) | [A navbar](https://dev.leoamros.com/a-bootstrap-hasznalata-5-resz) |
 | [6-resz-urlapok](6-resz-urlapok/) | [Űrlapok](https://dev.leoamros.com/a-bootstrap-hasznalata-6-resz) |
 
-Ha még csak ismerkedsz vele: [Mi az a Bootstrap? Jelentése, története, verziói](https://dev.leoamros.com/mi-az-a-bootstrap) (2027. január 26-án jelenik meg).
+Ha még csak ismerkedsz vele: „Mi az a Bootstrap? Jelentése, története, verziói” (2027. január 26-án jelenik meg).
 
 ## Mire figyelj
 

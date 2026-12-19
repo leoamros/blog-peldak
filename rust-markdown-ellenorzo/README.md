@@ -11,7 +11,7 @@ Kicsi parancssori eszköz, amely végignézi egy mappa `.md` fájljait, és szó
 
 A kódblokkok sorait nem nézi. Ha hibát talál, 1-es kilépési kóddal áll le, így CI-ba vagy Git hookba is beköthető.
 
-A cikk, amihez a kód tartozik: [Saját CLI-eszköz Rustban: Markdown-ellenőrző a bloghoz](https://dev.leoamros.com/sajat-cli-eszkoz-epitese-rustban-markdown-ellenorzo-a-bloghoz) (2027. január 20.)
+A cikk, amihez a kód tartozik: „Saját CLI-eszköz Rustban: Markdown-ellenőrző a bloghoz” (2027. január 20.)
 
 ## Mi kell hozzá?
 
