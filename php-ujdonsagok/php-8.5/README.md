@@ -88,12 +88,12 @@ php 06-uri-bovitmeny.php
 ```
 
 ```text
-string(16) "dev.leoamros.com"
+string(11) "example.com"
 string(22) "/php-8-5-pipe-operator"
 string(14) "utm_source=rss"
 string(4) "pipe"
-https://dev.leoamros.com/php-8-5-pipe-operator
-https://dev.leoamros.com/php-8-5
+https://example.com/php-8-5-pipe-operator
+https://example.com/php-8-5
 Uri\WhatWg\InvalidUrlException
 NULL
 ```
