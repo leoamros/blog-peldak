@@ -118,6 +118,9 @@ EXPLAIN SELECT * FROM termekek WHERE id = '5';
 
 -- Összetett index: a bal oldali előtag
 EXPLAIN SELECT * FROM termekek WHERE kategoria_id = 42 AND ar > 40000;
+-- key_len: 4 = csak a kategoria_id, 8 = a kategoria_id és az ar is
+EXPLAIN SELECT * FROM termekek WHERE kategoria_id = 42 AND ar = 40000;
+EXPLAIN SELECT * FROM termekek WHERE kategoria_id > 198 AND ar = 40000;
 EXPLAIN SELECT * FROM termekek WHERE ar > 49000;
 EXPLAIN SELECT kategoria_id, ar FROM termekek WHERE ar = 49979;
 
