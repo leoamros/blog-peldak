@@ -7,7 +7,7 @@ A Tailwind 4-ről szóló cikkeim példái, cikkenként egy mappában. Mindegyik
 | [tailwind-css-4-theme-konfiguracio-atallas](tailwind-css-4-theme-konfiguracio-atallas/) | [Tailwind CSS 4: konfiguráció CSS-ben és átállás a 3-asról](https://dev.leoamros.com/tailwind-css-4-theme-konfiguracio-atallas) |
 | [tailwind-4-dark-mode-typography](tailwind-4-dark-mode-typography/) | [Tailwind 4: dark mode és a typography plugin](https://dev.leoamros.com/tailwind-4-dark-mode-typography) |
 | [tailwind-4-dinamikus-ertekek-es-container-query](tailwind-4-dinamikus-ertekek-es-container-query/) | [Tailwind 4: dinamikus értékek, container query és 3D](https://dev.leoamros.com/tailwind-4-dinamikus-ertekek-es-container-query) |
-| [tailwind-4-oklch-szinek-color-mix-es-az-uj-gradiensek](tailwind-4-oklch-szinek-color-mix-es-az-uj-gradiensek/) | „Tailwind 4: OKLCH színek, color-mix() és új gradiensek” (2026. december 25.) |
+| [tailwind-4-oklch-szinek-color-mix-es-az-uj-gradiensek](tailwind-4-oklch-szinek-color-mix-es-az-uj-gradiensek/) | [Tailwind 4: OKLCH színek, color-mix() és új gradiensek](https://dev.leoamros.com/tailwind-4-oklch-szinek-color-mix-es-az-uj-gradiensek) |
 | [tailwind-4-kaszkad-retegek-apply-es-blade-komponensek](tailwind-4-kaszkad-retegek-apply-es-blade-komponensek/) | „Tailwind 4: kaszkád rétegek, @apply és Blade-komponensek” (2027. január 1.) |
 
 ## Így futtatod
