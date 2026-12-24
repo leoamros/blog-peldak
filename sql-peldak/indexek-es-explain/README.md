@@ -1,6 +1,6 @@
 # Indexek és EXPLAIN
 
-A cikk: „Lassú lekérdezés? Indexek és EXPLAIN MySQL-ben, MariaDB-ben” (2026. december 23.)
+A cikk: [Lassú lekérdezés? Indexek és EXPLAIN MySQL-ben, MariaDB-ben](https://dev.leoamros.com/indexek-es-explain-lassu-lekerdezes)
 
 Egy 300 ezer soros `termekek` táblán végigmegy a cikk lekérdezésein: mit jelent a `type`, a `key`, a `rows` és az `Extra`, mit ad egy sima és egy összetett index, mikor nem használja a szerver az indexet (függvény az oszlopon, `LIKE '%...'`, szöveges oszlop számmal), és mit mutat az `ANALYZE`.
 
