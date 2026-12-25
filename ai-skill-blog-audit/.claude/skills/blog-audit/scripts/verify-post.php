@@ -16,7 +16,7 @@ $errors = [];
 $root = dirname(__DIR__, 4);
 
 // 1. A description hossza (kb. 110–160 karakter)
-if (preg_match('/^description:\s*[\'"](.+?)[\'"]$/m', $content, $matches)) {
+if (preg_match('/^description:\s*[\'"](.+?)[\'"]\r?$/m', $content, $matches)) {
     $length = mb_strlen($matches[1]);
     if ($length < 110 || $length > 160) {
         $errors[] = "A description hossza {$length} karakter (110–160 az ajánlott).";
