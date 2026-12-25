@@ -1,6 +1,6 @@
-# Tailwind 4: OKLCH színek, color-mix() és új gradiensek
+# Tailwind 4: OKLCH-színek, color-mix() és új gradiensek
 
-A [Tailwind 4: OKLCH színek, color-mix() és új gradiensek](https://dev.leoamros.com/tailwind-4-oklch-szinek-color-mix-es-az-uj-gradiensek) cikk példái: a 700-as árnyalatok `oklch()` értéke a böngészőből kiolvasva, átlátszóság `color-mix()`-szel (`bg-white/5`, `bg-accent/15`, `bg-accent/(--my-opacity)`), gradiensek szöggel, `/oklch` és `/srgb` interpolációval, radiális és kúpos változatban, plusz `inset-ring` és a négy `box-shadow` réteg.
+A [Tailwind 4: OKLCH-színek, color-mix() és új gradiensek](https://dev.leoamros.com/tailwind-4-oklch-szinek-color-mix-es-az-uj-gradiensek) cikk példái: a 700-as árnyalatok `oklch()` értéke a böngészőből kiolvasva, átlátszóság `color-mix()`-szel (`bg-white/5`, `bg-accent/15`, `bg-accent/(--my-opacity)`), gradiensek szöggel, `/oklch` és `/srgb` interpolációval, radiális és kúpos változatban, plusz `inset-ring` és a négy `box-shadow` réteg.
 
 ## Futtatás
 
