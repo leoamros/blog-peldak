@@ -5,7 +5,7 @@ A JavaScript-cikkeim példái, cikkenként egy mappában. Mindegyik egy sima HTM
 | Mappa | Cikk |
 | --- | --- |
 | [jquery-fogasok-nativ-javascriptben](jquery-fogasok-nativ-javascriptben/) | [jQuery-fogások natív JavaScriptben: a gyakori parancsok](https://dev.leoamros.com/jquery-fogasok-nativ-javascriptben) |
-| [temporal-api-datumkezeles-date-helyett](temporal-api-datumkezeles-date-helyett/) | „Temporal: dátum és idő JavaScriptben, a Date helyett” (2026. december 29.) |
+| [temporal-api-datumkezeles-date-helyett](temporal-api-datumkezeles-date-helyett/) | [Temporal: dátum és idő JavaScriptben, a Date helyett](https://dev.leoamros.com/temporal-api-datumkezeles-date-helyett) |
 | [lusta-betoltes-kepek-videok-nativan](lusta-betoltes-kepek-videok-nativan/) | „Natív lusta betöltés: képek, iframe-ek, YouTube kattintásra” (2027. január 6.) |
 | [fetch-async-await-ajax](fetch-async-await-ajax/) | „AJAX 2026-ban: fetch(), async/await és Laravel CSRF” (2027. január 22.) |
 

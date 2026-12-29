@@ -1,6 +1,6 @@
 # Temporal: dátum és idő JavaScriptben
 
-A „Temporal: dátum és idő JavaScriptben, a Date helyett” (2026. december 29.) cikk példái: a `Date` hónapcsúszása, `PlainDate`, `ZonedDateTime` a nyári időszámítás váltásán át, `until()` és `Duration`, `compare()` és rendezés, átjárás a `Date` és a Temporal között, magyar formázás.
+A [Temporal: dátum és idő JavaScriptben, a Date helyett](https://dev.leoamros.com/temporal-api-datumkezeles-date-helyett) cikk példái: a `Date` hónapcsúszása, `PlainDate`, `ZonedDateTime` a nyári időszámítás váltásán át, `until()` és `Duration`, `compare()` és rendezés, átjárás a `Date` és a Temporal között, magyar formázás.
 
 ## Futtatás
 
