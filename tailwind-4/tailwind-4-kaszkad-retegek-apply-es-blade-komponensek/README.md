@@ -1,6 +1,6 @@
 # Tailwind 4: kaszkád rétegek, @apply és Blade-komponensek
 
-A „Tailwind 4: kaszkád rétegek, @apply és Blade-komponensek” (2027. január 1.) cikk példái: a lefordított CSS rétegsorrendje, a rétegen kívüli `a { color: blue; }` és a `@layer base`-be tett változat egy kapcsolóval, az `@apply`-os `.btn-primary`, ami mellett a `px-6` veszít, és a cikk Blade-gombjának kész HTML-je, az ütköző osztályokkal (`px-6`, `px-2`, `px-2!`).
+A [Tailwind 4: kaszkád rétegek, @apply és Blade-komponensek](https://dev.leoamros.com/tailwind-4-kaszkad-retegek-apply-es-blade-komponensek) cikk példái: a lefordított CSS rétegsorrendje, a rétegen kívüli `a { color: blue; }` és a `@layer base`-be tett változat egy kapcsolóval, az `@apply`-os `.btn-primary`, ami mellett a `px-6` veszít, és a cikk Blade-gombjának kész HTML-je, az ütköző osztályokkal (`px-6`, `px-2`, `px-2!`).
 
 ## Futtatás
 
